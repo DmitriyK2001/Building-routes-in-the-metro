@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "metro-route"
+version = "0.1.0"
+description = "System for building metro routes"
+authors = ["Your Name <you@example.com>"]
+license = "MIT License"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fire = "^0.6.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
