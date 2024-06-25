@@ -16,8 +16,10 @@ def dejkstra(start, neib, weight):
         i = min_vertex
         used[i] = True
         for j in neib[i]:
-            if dist[i] + weight[tuple(sorted([i, j]))] < dist[j]:
-                dist[j] = dist[i] + weight[tuple(sorted([i, j]))] 
+            if ":".join(sorted([i, j])) not in weight:
+                weight[":".join(sorted([i, j]))] = 1
+            if dist[i] + weight[":".join(sorted([i, j]))] < dist[j]:
+                dist[j] = dist[i] + weight[":".join(sorted([i, j]))] 
                 prev[j] = i
         min_dist = INF
         for i in neib: 
@@ -33,7 +35,7 @@ def path(prev, stop, weight):
     while j is not None:
         path.append(j) 
         if prev[j] is not None:
-            sum += weight[tuple(sorted([prev[j], j]))] 
+            sum += weight[":".join(sorted([prev[j], j]))] 
         j = prev[j]
     path = path[::-1]
     return path, sum
