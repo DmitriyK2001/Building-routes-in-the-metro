@@ -1,11 +1,12 @@
 import fire
 
-from metro.infer import infer
+from metro.infer import infer, show_window
 
 def main():
     fire.Fire(
         {
-            "infer": infer
+            "infer": infer,
+            "show_window": show_window
         }
     )
 
