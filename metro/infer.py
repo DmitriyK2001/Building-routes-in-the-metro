@@ -2,17 +2,21 @@ from data_load import load_lines, load_weights_neibs
 from metro.algorithms.dejkstra import dejkstra, path
 import PySimpleGUI as sg
 
-def infer():
+
+def infer(first_stop, second_stop, window=None):
+    def output_print(line):
+        if window is None:
+            print(line)
+        else:
+            window['-MULTILINE-'].print()
     lines, neib = load_lines()
     weight = load_weights_neibs(neib)
-    first_stop = 'Зюзино'
-    second_stop = 'Алтуфьево'
     if first_stop not in lines or second_stop not in lines:
-        print('Неверно введено название одной из станций')
+        output_print('Неверно введено название одной из станций')
         return
     dist, prev = dejkstra(first_stop, neib, weight)
     now_path, sum = path(prev, second_stop, weight)
-    print(f'Маршрут от ст. {first_stop} до ст. {second_stop}')
+    output_print(f'Маршрут от ст. {first_stop} до ст. {second_stop}')
     path_with_lines = dict()
     actual_lines = []
     for i in now_path:
@@ -40,22 +44,30 @@ def infer():
     for line in actual_lines:
         if len(path_with_lines[line]) > 1:
             if len(path_with_lines[line]) == 2:
-                print(f'Следуйте со станции {path_with_lines[line][0]} до станции {path_with_lines[line][1]}')
+                output_print(f'Следуйте со станции {path_with_lines[line][0]} до станции {path_with_lines[line][1]}')
             else:
-                print(f'Следуйте со станции {path_with_lines[line][0]} в направлении станции {path_with_lines[line][1]} до станции {path_with_lines[line][2]}')
+                output_print(f'Следуйте со станции {path_with_lines[line][0]} в направлении станции {path_with_lines[line][1]} до станции {path_with_lines[line][2]}')
         if line in change_line:
-            print(f'Сделайте пересадку со станции {change_line[line][0]} на станцию {change_line[line][1]}')
-    print(f'Время в пути составит {sum} мин')
+            output_print(f'Сделайте пересадку со станции {change_line[line][0]} на станцию {change_line[line][1]}')
+    output_print(f'Время в пути составит {sum} мин')
+    output_print('В альфа-версии программы доступны только Сокольническая, Замоскворецкая, Серпуховско-Тимирязевская и Большая Кольцевая линии')
 
 def show_window():
-    layout =  [[sg.Button('Маршрут',enable_events=True, key='-FUNCTION-', font='Helvetica 16')],
-            [sg.Text('Результат:', size=(25, 1), key='-text-', font='Helvetica 16')]]
-    window = sg.Window(layout, size=(350, 100))
-
+    layout = [
+    [sg.Text("Введите начальную станцию:"), sg.Input(key='-FIRST_STOP-')],
+    [sg.Text("Введите конечную станцию:"), sg.Input(key='-SECOND_STOP-')],
+    [sg.Text("Информация о маршруте:", size=(50, 1))],
+    [sg.Multiline(size=(70, 20), key='-MULTILINE-', autoscroll=True)],
+    [sg.Button('Запустить'), sg.Button('Выход')]
+    ]
+    window = sg.Window('Маршрут', layout)
     while True:
         event, values = window.read()
-        if event in (sg.WIN_CLOSED, 'Exit'):
+        if event == 'Выход' or event == sg.WIN_CLOSED:
             break
-        if event == '-FUNCTION-':
-            infer()
+        if event == 'Запустить':
+            window['-MULTILINE-'].update(value='')
+            first_stop = values['-FIRST_STOP-']
+            second_stop = values['-SECOND_STOP-']
+            infer(first_stop, second_stop, window)
     window.close()
