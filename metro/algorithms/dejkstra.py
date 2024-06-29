@@ -17,7 +17,8 @@ def dejkstra(start, neib, weight):
         used[i] = True
         for j in neib[i]:
             if ":".join(sorted([i, j])) not in weight:
-                weight[":".join(sorted([i, j]))] = 1
+                weight[":".join(sorted([i, j]))] = 3
+                print(f'Предупреждение: перегона {sorted([i, j])} нет в базе!')
             if dist[i] + weight[":".join(sorted([i, j]))] < dist[j]:
                 dist[j] = dist[i] + weight[":".join(sorted([i, j]))] 
                 prev[j] = i

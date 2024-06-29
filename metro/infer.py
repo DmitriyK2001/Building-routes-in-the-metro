@@ -3,16 +3,16 @@ from metro.algorithms.dejkstra import dejkstra, path
 import PySimpleGUI as sg
 
 
-def infer(first_stop, second_stop, window=None):
+def infer(first_stop: str, second_stop: str, window=None):
     def output_print(line):
         if window is None:
             print(line)
         else:
-            window['-MULTILINE-'].print()
+            window['-MULTILINE-'].print(line)
     lines, neib = load_lines()
     weight = load_weights_neibs(neib)
     if first_stop not in lines or second_stop not in lines:
-        output_print('Неверно введено название одной из станций')
+        output_print('Неверно введено название одной из станций, попробуйте снова')
         return
     dist, prev = dejkstra(first_stop, neib, weight)
     now_path, sum = path(prev, second_stop, weight)
@@ -50,7 +50,7 @@ def infer(first_stop, second_stop, window=None):
         if line in change_line:
             output_print(f'Сделайте пересадку со станции {change_line[line][0]} на станцию {change_line[line][1]}')
     output_print(f'Время в пути составит {sum} мин')
-    output_print('В альфа-версии программы доступны только Сокольническая, Замоскворецкая, Серпуховско-Тимирязевская и Большая Кольцевая линии')
+    output_print('В альфа-версии программы доступны только Сокольническая, Замоскворецкая, Таганско-Краснопресненская, Серпуховско-Тимирязевская и Большая Кольцевая линии')
 
 def show_window():
     layout = [
