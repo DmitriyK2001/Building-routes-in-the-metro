@@ -1,12 +1,22 @@
 from data_load import load_lines, load_weights_neibs
 from metro.algorithms.dejkstra import dejkstra, path
 import PySimpleGUI as sg
+import streamlit as st
 
+def draw_route(window, lines, station, path):
+    graph = window['-GRAPH-']
+    graph.erase()
+    graph.draw_circle((0,0), radius=10, fill_color='gray')
+    graph.draw_line((0,0), (1,1), color='gray')
+    graph.draw_text('Севастопольская',(0,0),color='gray')
+    graph.draw_text('Чертановская',(1,1),color='gray')
 
 def infer(first_stop: str, second_stop: str, window=None):
     def output_print(line):
         if window is None:
             print(line)
+        elif window == 'web':
+            st.write(line)
         else:
             window['-MULTILINE-'].print(line)
     lines, neib = load_lines()
@@ -52,12 +62,13 @@ def infer(first_stop: str, second_stop: str, window=None):
     output_print(f'Время в пути составит {sum} мин')
     output_print('В альфа-версии программы доступны только Сокольническая, Замоскворецкая, Таганско-Краснопресненская, Серпуховско-Тимирязевская и Большая Кольцевая линии')
 
-def show_window():
+def infer_gui():
     layout = [
     [sg.Text("Введите начальную станцию:"), sg.Input(key='-FIRST_STOP-')],
     [sg.Text("Введите конечную станцию:"), sg.Input(key='-SECOND_STOP-')],
     [sg.Text("Информация о маршруте:", size=(50, 1))],
     [sg.Multiline(size=(70, 20), key='-MULTILINE-', autoscroll=True)],
+    #[sg.Graph(canvas_size=(300, 300), graph_bottom_left=(0, 0), graph_top_right=(300, 300), key='-GRAPH-')],
     [sg.Button('Запустить'), sg.Button('Выход')]
     ]
     window = sg.Window('Маршрут', layout)
@@ -69,5 +80,13 @@ def show_window():
             window['-MULTILINE-'].update(value='')
             first_stop = values['-FIRST_STOP-']
             second_stop = values['-SECOND_STOP-']
-            infer(first_stop, second_stop, window)
+            infer(first_stop, second_stop, 'gui')
+            #draw_route(window, 1, 1, 0)
     window.close()
+
+def infer_web():
+    st.title('Маршрут в метро')
+    first_stop = st.text_input('Введите начальную станцию')
+    second_stop = st.text_input('Введите конечную станцию')
+    if st.button('Запустить'):
+        infer(first_stop, second_stop, 'web')
