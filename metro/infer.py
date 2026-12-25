@@ -1,6 +1,6 @@
-from data_load import load_lines, load_weights_neibs
-from metro.algorithms.dejkstra import dejkstra, path
-import PySimpleGUI as sg
+from data_load import format_duration
+from metro.routing import route
+#import PySimpleGUI as sg
 import streamlit as st
 
 def draw_route(window, lines, station, path):
@@ -17,50 +17,38 @@ def infer(first_stop: str, second_stop: str, window=None):
             print(line)
         elif window == 'web':
             st.write(line)
-        else:
-            window['-MULTILINE-'].print(line)
-    lines, neib = load_lines()
-    weight = load_weights_neibs(neib)
-    if first_stop not in lines or second_stop not in lines:
-        output_print('Неверно введено название одной из станций, попробуйте снова')
+        #else:
+            #window['-MULTILINE-'].print(line)
+    try:
+        trip = route(first_stop, second_stop)
+    except ValueError as error:
+        output_print(str(error))
         return
-    dist, prev = dejkstra(first_stop, neib, weight)
-    now_path, sum = path(prev, second_stop, weight)
-    output_print(f'Маршрут от ст. {first_stop} до ст. {second_stop}')
-    path_with_lines = dict()
-    actual_lines = []
-    for i in now_path:
-        if lines[i] not in actual_lines:
-            actual_lines.append(lines[i])
-    for line in actual_lines:
-        path_with_lines[line] = []
-    for station in now_path:
-        path_with_lines[lines[station]].append(station)
-    for line in path_with_lines:
-        if len(path_with_lines[line]) > 3:
-            path_with_lines[line] = path_with_lines[line][0:2] + [path_with_lines[line][-1]]
-    new_path = []
-    opt_stations = []
-    for i in path_with_lines:
-        opt_stations += path_with_lines[i]
-    for i in now_path:
-        if i in opt_stations:
-            new_path.append(i)
-    change_line = dict()
-    if len(now_path) > 1:
-        for i in range(len(now_path) - 1):
-            if lines[now_path[i]] != lines[now_path[i + 1]]:
-                change_line[lines[now_path[i]]] = [now_path[i], now_path[i + 1]]
-    for line in actual_lines:
-        if len(path_with_lines[line]) > 1:
-            if len(path_with_lines[line]) == 2:
-                output_print(f'Следуйте со станции {path_with_lines[line][0]} до станции {path_with_lines[line][1]}')
-            else:
-                output_print(f'Следуйте со станции {path_with_lines[line][0]} в направлении станции {path_with_lines[line][1]} до станции {path_with_lines[line][2]}')
-        if line in change_line:
-            output_print(f'Сделайте пересадку со станции {change_line[line][0]} на станцию {change_line[line][1]}')
-    output_print(f'Время в пути составит {sum} мин')
-    output_print('В альфа-версии программы доступны только Сокольническая, Замоскворецкая, Таганско-Краснопресненская, Серпуховско-Тимирязевская и Большая Кольцевая линии')
+
+    def show_trip(result):
+        stations = result['stations']
+        output_print(f'Маршрут от ст. {stations[0]} до ст. {stations[-1]}')
+        start = 0
+        for transfer in result['transfers'] + [None]:
+            end = stations.index(transfer['source'], start) if transfer else len(stations) - 1
+            if end > start:
+                direction = f' в направлении станции {stations[start + 1]}' if end > start + 1 else ''
+                output_print(f'Следуйте со станции {stations[start]}{direction} до станции {stations[end]}')
+            if transfer:
+                destination = transfer['destination']
+                if destination == stations[end]:
+                    output_print('На станции Киевская смените поезд.')
+                    start = end
+                else:
+                    output_print(f'Сделайте пересадку со станции {stations[end]} на станцию {destination}')
+                    start = end + 1
+        output_print(f"Время в пути составит {format_duration(result['minutes'])}")
+
+    show_trip(trip)
+    if 'alternative' in trip:
+        output_print('Более быстрый маршрут с пересадками')
+        show_trip(trip['alternative'])
+    output_print('Доступны линии 1, 2, 3, 4, 4А, 5, 6, 7, 8, 8А, 9, 10, 11, 12, 14, 15, 16 и 17. Время в пути приблизительное. Для расчёта использованы общедоступные сведения о станциях, линиях и пересадках, в том числе данные © OpenStreetMap contributors (ODbL).')
 
 def infer_gui():
     layout = [

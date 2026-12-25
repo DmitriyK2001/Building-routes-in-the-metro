@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 metro/algorithms/__pycache__/dejkstra.cpython-311.pyc
 metro/__pycache__/infer.cpython-311.pyc
+
+# Private experimental inputs, reference comparisons and history backup
+/tmp/
+.DS_Store
