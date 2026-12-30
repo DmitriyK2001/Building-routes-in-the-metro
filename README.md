@@ -4,6 +4,8 @@
 
 A Python project for finding optimal routes and estimating travel times between Moscow Metro stations. It supports 309 stations across 18 lines and branches.
 
+**[Try the live demo](https://moscow-metro-route-planner.animatedmarch128.chatgpt.site)**
+
 ## Getting started
 
 Run the commands from the project root. Python 3.11 or later is required.
