@@ -6,8 +6,23 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from metro.routing import route
+from metro.localization import LINE_NAMES, english_map, english_rows, station_name
 
 ASSETS = Path(__file__).resolve().parent / 'map_assets'
+
+
+def localized_network():
+    network = json.loads((ASSETS / 'stations.json').read_text(encoding='utf-8'))
+    for line in network['lines']:
+        line['name_en'] = LINE_NAMES[line['name']]
+    for station in network['stations']:
+        station['label_en'] = station_name(station['label'])
+        station['rows_en'] = english_rows(station['label'], station['rows'])
+    return network
+
+
+def english_schematic():
+    return english_map((ASSETS / 'moscow-metro-schema.svg').read_text(encoding='utf-8'))
 
 
 class MapHandler(BaseHTTPRequestHandler):
@@ -22,11 +37,15 @@ class MapHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         request = urlsplit(self.path)
         files = {'/': ('index.html', 'text/html; charset=utf-8'),
-                 '/map.svg': ('moscow-metro-schema.svg', 'image/svg+xml'),
-                 '/api/network': ('stations.json', 'application/json; charset=utf-8')}
+                 '/map.svg': ('moscow-metro-schema.svg', 'image/svg+xml')}
         if request.path in files:
             filename, mime = files[request.path]
             self.send_content(200, (ASSETS / filename).read_bytes(), mime)
+        elif request.path == '/map-en.svg':
+            self.send_content(200, english_schematic(), 'image/svg+xml')
+        elif request.path == '/api/network':
+            self.send_content(200, json.dumps(localized_network(), ensure_ascii=False).encode(),
+                              'application/json; charset=utf-8')
         elif request.path == '/api/route':
             query = parse_qs(request.query)
             try:

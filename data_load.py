@@ -50,6 +50,8 @@ def resolve_station(name, lines):
     return matches[0] if len(matches) == 1 else name
 
 
-def format_duration(minutes):
+def format_duration(minutes, language='ru'):
     whole, seconds = divmod(round(minutes * 60), 60)
+    if language == 'en':
+        return f'{whole} min' + (f' {seconds} sec' if seconds else '')
     return f'{whole} мин' + (f' {seconds} с' if seconds else '')

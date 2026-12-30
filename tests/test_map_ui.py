@@ -3,9 +3,10 @@ import json
 import math
 import unittest
 from unittest.mock import Mock, call, patch
+from xml.etree import ElementTree as ET
 
 from data_load import load_lines, load_weights_neibs
-from metro.map_ui import ASSETS, MapHandler, create_server, route
+from metro.map_ui import ASSETS, MapHandler, create_server, english_schematic, localized_network, route
 
 
 class MapTests(unittest.TestCase):
@@ -51,6 +52,29 @@ class MapTests(unittest.TestCase):
             self.assertTrue(0 < s['y'] < network['height'])
         # Shared interchange symbols need distinct selectable targets.
         self.assertEqual(len({(s['x'], s['y']) for s in stations}), len(stations))
+
+    def test_english_map_and_route_labels_share_geometry(self):
+        ns = {'svg': 'http://www.w3.org/2000/svg'}
+        original = ET.parse(ASSETS / 'moscow-metro-schema.svg').getroot()
+        english = ET.fromstring(english_schematic())
+        for tag in ('path', 'circle', 'rect'):
+            self.assertEqual([el.attrib for el in original.findall(f'.//svg:{tag}', ns)],
+                             [el.attrib for el in english.findall(f'.//svg:{tag}', ns)])
+        self.assertEqual(english.get('viewBox'), original.get('viewBox'))
+        labels = {}
+        for group in english.findall('.//svg:g[@data-station-id]', ns):
+            text = group.find('svg:text', ns)
+            if text is not None:
+                labels[(float(text.get('x')), float(text.get('y')))] = [
+                    span.text for span in text.findall('svg:tspan', ns)]
+        network = localized_network()
+        for station in network['stations']:
+            self.assertNotRegex(station['label_en'], r'[А-Яа-яЁё]')
+            self.assertEqual(station['rows_en'], labels[(station['text_x'], station['text_y'])])
+        self.assertEqual(len({(s['label_en'], s['line']) for s in network['stations']}), len(network['stations']))
+        for node in english.iter():
+            self.assertNotRegex(node.text or '', r'[А-Яа-яЁё]')
+            self.assertNotRegex(node.get('aria-label', ''), r'[А-Яа-яЁё]')
 
     def test_yellow_lines(self):
         for start, end, stops, seconds in [

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Метро · Маршрут по карте</title>
+<title>Moscow Metro · Route planner</title>
 <style>
 :root{font:15px/1.5 system-ui,-apple-system,sans-serif;color:#203c38;background:#f2f6f3}*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}header{height:76px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #dce6e1}h1{font-size:21px;margin:0;letter-spacing:-.6px}.brand{display:flex;align-items:center;gap:12px}.logo{background:#17594e;color:white;padding:7px 13px;border-radius:12px;font-size:22px;font-weight:800}.tag{font-size:12px;color:#536d65;background:#edf4ef;padding:6px 12px;border-radius:20px}main{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100dvh - 76px)}aside{padding:25px 24px;overflow:auto;background:white;border-right:1px solid #dce6e1}h2{font-size:24px;line-height:1.2;letter-spacing:-.7px;margin:0 0 10px}.muted{color:#647b73;font-size:13px}label{display:block;font-size:12px;font-weight:650;margin:22px 0 7px}select{width:100%;padding:12px 8px;border:1px solid #b9ccc2;border-radius:9px;background:#fff;color:#203c38}.row{display:flex;gap:8px;margin:14px 0}button{border:1px solid #cbdad2;background:#fff;border-radius:9px;padding:9px 13px;color:inherit}button:hover{background:#edf5f0}button:focus-visible,select:focus-visible{outline:3px solid #46a58f;outline-offset:2px}.primary{background:#17594e;color:white;border-color:#17594e;flex:1}.primary:hover{background:#237564}#status{min-height:44px;padding:11px 12px;background:#edf5f0;border-radius:9px;font-size:13px}#status.error{background:#fff0eb;color:#9c3021}.legend{border-top:1px solid #e0e8e2;padding-top:18px;margin-top:22px;font-size:12px}.legend #lines > div{display:flex;align-items:center;gap:9px;margin:9px 0}.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}#result{margin-top:20px}#result h3{font-size:28px;line-height:1.2;margin:0 0 6px}#result ol{padding-left:22px;font-size:13px}#result li{padding:4px 0}.workspace{position:relative;min-width:0;overflow:hidden}.toolbar{position:absolute;z-index:2;top:16px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.hint,.zoom{background:#fff;border:1px solid #dce6e1;border-radius:12px;box-shadow:0 4px 18px #203c3810;pointer-events:auto}.hint{padding:9px 13px;font-size:12px}.zoom{display:flex;align-items:center;padding:3px}.zoom button{border:0;padding:6px 12px}.zoom span{font-size:12px;min-width:44px;text-align:center}#viewport{height:100%;overflow:auto;padding:75px 20px 24px;overscroll-behavior:contain}#map{display:block;background:white;box-shadow:0 4px 25px #234b3610;border-radius:14px;max-width:none}.station{cursor:pointer;outline:none}.station .hit{fill:transparent;stroke:none}.station .pin{fill:white;stroke-width:3;pointer-events:none}.station:hover .pin,.station:focus .pin{stroke:#123d36;stroke-width:3;fill:#bce8d6}.station.selected .pin{fill:var(--line-color);stroke:#fff;stroke-width:2}.station.selected .halo{fill:var(--line-color);opacity:.25}.station.on-route .pin{fill:white;stroke:var(--line-color);stroke-width:2}.station .badge{fill:white;pointer-events:none;font-size:10px;font-weight:800;text-anchor:middle;dominant-baseline:central}.station .halo{fill:transparent;pointer-events:none}#route-lines{pointer-events:none}.notice{font-size:11px;line-height:1.6;color:#6b7d75;margin-top:20px}@media(max-width:760px){header{padding:0 16px;height:62px}.tag{display:none}main{display:flex;flex-direction:column;height:auto}aside{padding:20px;border-right:0}.workspace{height:72dvh;min-height:480px;border-top:1px solid #dce6e1}.legend{display:none}h2{font-size:22px}label{margin-top:12px}.toolbar{left:10px;right:10px}.hint{max-width:52%;font-size:11px}.notice{margin-top:12px}#result ol{max-height:180px;overflow:auto}}
 
@@ -18,73 +18,138 @@
 .route-label{font:700 15px Arial,sans-serif;fill:#22344a;stroke:white;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
 @keyframes trace-route{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#base-map,.station .pin,.station .halo{transition:none}.route-track{animation:none}}
+.header-actions{display:flex;align-items:center;gap:12px}.language-switch{display:flex;gap:2px;padding:3px;border:1px solid #dce6e1;border-radius:10px}.language-switch button{font-size:12px;padding:5px 9px;border:0;font-weight:650}.language-switch button[aria-pressed="true"]{background:#17594e;color:white}@media(max-width:460px){h1{font-size:17px}.brand{gap:8px}.header-actions{gap:4px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo">М</span><h1>Метро / маршрут</h1></div><span class="tag">Москва · Выбор станций на карте</span></header>
+<header><div class="brand"><span class="logo" data-i18n="logo">M</span><h1 data-i18n="heading">Metro / route planner</h1></div><div class="header-actions"><span class="tag" data-i18n="tag">Moscow · Select stations on the map</span><div class="language-switch" role="group" data-aria="language"><button type="button" id="lang-en" lang="en" aria-pressed="true">EN</button><button type="button" id="lang-ru" lang="ru" aria-pressed="false">RU</button></div></div></header>
 <main>
-<aside><h2>Куда поедем?</h2><p class="muted">Выберите две станции на карте или найдите их в списке.</p>
-<label for="start">ОТКУДА · А</label><select id="start"><option value="">Выберите станцию</option></select>
-<label for="end">КУДА · Б</label><select id="end"><option value="">Выберите станцию</option></select>
-<div class="row"><button id="swap" title="Поменять станции местами" aria-label="Поменять станции местами">⇅</button><button class="primary" id="build">Построить маршрут</button><button id="clear" title="Сбросить выбор" aria-label="Сбросить выбор">✕</button></div>
-<div id="status" role="status" aria-live="polite">Загружаем карту…</div><section id="result" aria-live="polite"></section>
-<div class="legend"><strong>Доступно для расчёта</strong><div id="lines"></div></div>
-<p class="notice">Доступны 309 станций на 18 линиях и ответвлениях.<br>Время в пути приблизительное. Для расчёта использованы общедоступные сведения о станциях, линиях и пересадках, в том числе данные <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</p>
+<aside><h2 data-i18n="where">Where are you going?</h2><p class="muted" data-i18n="instructions">Select two stations on the map or find them in the lists.</p>
+<label for="start" data-i18n="from">FROM · A</label><select id="start"><option value="" data-i18n="select">Select a station</option></select>
+<label for="end" data-i18n="to">TO · B</label><select id="end"><option value="" data-i18n="select">Select a station</option></select>
+<div class="row"><button id="swap" data-title="swap" data-aria="swap">⇅</button><button class="primary" id="build" data-i18n="build">Build route</button><button id="clear" data-title="clear" data-aria="clear">✕</button></div>
+<div id="status" role="status" aria-live="polite">Loading the map…</div><section id="result" aria-live="polite"></section>
+<div class="legend"><strong data-i18n="legend">Supported lines</strong><div id="lines"></div></div>
+<p class="notice"><span data-i18n="coverage">309 stations on 18 lines and branches.</span><br><span data-i18n="notice">Travel times are approximate. Estimates use publicly available information about stations, lines and transfers, including data from</span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</p>
 </aside>
-<section class="workspace" aria-label="Интерактивная карта метро">
-<div class="toolbar"><div class="hint">Маршрут выделен цветами линий</div><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><span id="scale">100%</span><button id="plus" aria-label="Увеличить">+</button><button id="fit">Вписать</button></div></div>
-<div id="viewport"><svg id="map" role="group" aria-label="Карта. Выберите станцию отправления и назначения."><image id="base-map" href="/map.svg" x="0" y="0" width="100%" height="100%"/><g id="route-lines"></g><g id="stations"></g><g id="route-labels"></g></svg></div>
+<section class="workspace" data-aria="workspace">
+<div class="toolbar"><div class="hint" data-i18n="hint">Routes are highlighted in line colors</div><div class="zoom"><button id="minus" data-aria="minus">−</button><span id="scale">100%</span><button id="plus" data-aria="plus">+</button><button id="fit" data-i18n="fit">Fit</button></div></div>
+<div id="viewport"><svg id="map" role="group" data-aria="map"><image id="base-map" href="/map-en.svg" x="0" y="0" width="100%" height="100%"/><g id="route-lines"></g><g id="stations"></g><g id="route-labels"></g></svg></div>
 </section>
 </main>
 <script>
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+const messages = {
+ en: {
+  title:'Moscow Metro · Route planner', logo:'M', heading:'Metro / route planner',
+  tag:'Moscow · Select stations on the map', language:'Language', where:'Where are you going?',
+  instructions:'Select two stations on the map or find them in the lists.', from:'FROM · A', to:'TO · B',
+  select:'Select a station', swap:'Swap stations', clear:'Clear selection', build:'Build route',
+  legend:'Supported lines', coverage:'309 stations on 18 lines and branches.',
+  notice:'Travel times are approximate. Estimates use publicly available information about stations, lines and transfers, including data from',
+  workspace:'Interactive metro map', hint:'Routes are highlighted in line colors', minus:'Zoom out', plus:'Zoom in', fit:'Fit',
+  map:'Map. Select a departure and destination station.', loading:'Loading the map…',
+  departure:'Select a departure station on the map.', destination:'Now select your destination station.',
+  both:'Select a departure and destination station.', second:'Select the second station on the map or from the list.',
+  calculating:'Calculating the route…', routeError:'Unable to build the route.', loadError:'Unable to load the stations.',
+  highlighted:'Route highlighted on the map. Other lines are faded.',
+  stationCount:'Stations', transferCount:'Transfers', transfer:'transfer', changeTrain:'change trains',
+  faster:'Faster with transfers', filevskaya:'Via the Filyovskaya line', line:'line', minute:'min', secondUnit:'sec', a:'A', b:'B',
+  unsupported:'Choose stations from the supported lines.', noRoute:'No route exists between these stations.'
+ },
+ ru: {
+  title:'Метро · Маршрут по карте', logo:'М', heading:'Метро / маршрут',
+  tag:'Москва · Выбор станций на карте', language:'Язык', where:'Куда поедем?',
+  instructions:'Выберите две станции на карте или найдите их в списке.', from:'ОТКУДА · А', to:'КУДА · Б',
+  select:'Выберите станцию', swap:'Поменять станции местами', clear:'Сбросить выбор', build:'Построить маршрут',
+  legend:'Доступно для расчёта', coverage:'Доступны 309 станций на 18 линиях и ответвлениях.',
+  notice:'Время в пути приблизительное. Для расчёта использованы общедоступные сведения о станциях, линиях и пересадках, в том числе данные',
+  workspace:'Интерактивная карта метро', hint:'Маршрут выделен цветами линий', minus:'Уменьшить', plus:'Увеличить', fit:'Вписать',
+  map:'Карта. Выберите станцию отправления и назначения.', loading:'Загружаем карту…',
+  departure:'Выберите станцию отправления на карте.', destination:'Теперь выберите станцию назначения.',
+  both:'Выберите начальную и конечную станции.', second:'Выберите вторую станцию на карте или в списке.',
+  calculating:'Рассчитываем маршрут…', routeError:'Не удалось построить маршрут.', loadError:'Не удалось загрузить станции.',
+  highlighted:'Маршрут выделен на карте. Остальные линии приглушены.',
+  stationCount:'Станций в маршруте', transferCount:'Пересадок', transfer:'пересадка', changeTrain:'смените поезд',
+  faster:'Быстрее с пересадками', filevskaya:'По Филёвской линии', line:'линия', minute:'мин', secondUnit:'с', a:'А', b:'Б',
+  unsupported:'Выберите станции из доступных линий.', noRoute:'Между этими станциями нет маршрута в текущих данных.'
+ }
+};
+let language='en';
+try{if(localStorage.getItem('metro-language')==='ru')language='ru'}catch{}
+const t=key=>messages[language][key];
+const name=s=>language==='en'?s.label_en:s.label;
+const lineNumber=id=>language==='en'?String(id).replace('А','A'):id;
 let network, stationById, edgeByPair, routeStations=[], zoom=1, version=0;
+let currentTrip, alternativeTrip, statusKey='loading', statusError=false;
+function setLanguage(value){
+ language=value;
+ try{localStorage.setItem('metro-language',value)}catch{}
+ document.documentElement.lang=value;
+ document.title=t('title');
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll('[data-title]').forEach(el=>el.title=t(el.dataset.title));
+ document.querySelectorAll('[data-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.aria)));
+ for(const code of ['en','ru'])$('lang-'+code).setAttribute('aria-pressed',String(code===language));
+ const mapSource=language==='en'?'/map-en.svg':'/map.svg';
+ if($('base-map').getAttribute('href')!==mapSource)$('base-map').setAttribute('href',mapSource);
+ if(network){
+  renderNetworkText();
+  update();
+  if(currentTrip){renderTrip(currentTrip,alternativeTrip);drawRouteLabels()}
+ }
+ status(statusKey,statusError);
+}
+$('lang-en').onclick=()=>setLanguage('en');
+$('lang-ru').onclick=()=>setLanguage('ru');
 function element(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
-function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+function status(key,error=false){statusKey=key;statusError=error;$('status').textContent=t(key);$('status').classList.toggle('error',error)}
 function update(){
  const start=$('start').value,end=$('end').value;
  $('map').classList.toggle('has-route',routeStations.length>0);
- document.querySelectorAll('.station').forEach(g=>{const id=g.dataset.id,selected=id===start||id===end;g.classList.toggle('selected',selected);g.classList.toggle('on-route',routeStations.includes(id)&&!selected);g.querySelector('.badge').textContent=selected?(id===start?'А':'Б'):'';g.setAttribute('aria-pressed',String(selected))});
+ document.querySelectorAll('.station').forEach(g=>{const id=g.dataset.id,selected=id===start||id===end;g.classList.toggle('selected',selected);g.classList.toggle('on-route',routeStations.includes(id)&&!selected);g.querySelector('.badge').textContent=selected?(id===start?t('a'):t('b')):'';g.setAttribute('aria-pressed',String(selected))});
 }
-function invalidate(){version++;routeStations=[];$('result').replaceChildren();$('route-lines').replaceChildren();$('route-labels').replaceChildren();update()}
+function invalidate(){version++;routeStations=[];currentTrip=alternativeTrip=undefined;$('result').replaceChildren();$('route-lines').replaceChildren();$('route-labels').replaceChildren();update()}
 function choose(id){
- invalidate();if(!$('start').value||$('end').value){$('start').value=id;$('end').value='';status('Теперь выберите станцию назначения.')}else{$('end').value=id;buildRoute()}update();
+ invalidate();if(!$('start').value||$('end').value){$('start').value=id;$('end').value='';status('destination')}else{$('end').value=id;buildRoute()}update();
 }
 async function buildRoute(){
  const start=$('start').value,end=$('end').value;
- invalidate();if(!start||!end){status('Выберите начальную и конечную станции.');return}
- const requestVersion=version;status('Рассчитываем маршрут…');
- try{const response=await fetch('/api/route?'+new URLSearchParams({start,end}));const result=await response.json();if(requestVersion!==version)return;if(!response.ok)throw Error(result.error||'Не удалось построить маршрут.');
+ invalidate();if(!start||!end){status('both');return}
+ const requestVersion=version;status('calculating');
+ try{const response=await fetch('/api/route?'+new URLSearchParams({start,end}));const result=await response.json();if(requestVersion!==version)return;if(!response.ok){const key=['unsupported','noRoute'].find(key=>messages.ru[key]===result.error);status(key||'routeError',true);return}
  showTrip(result,result.alternative);
- }catch(error){if(requestVersion===version)status(error.message,true)}
+ }catch(error){if(requestVersion===version)status('routeError',true)}
 }
 
 function duration(result){
  const seconds=Math.round(result.minutes*60);
- return Math.floor(seconds/60)+' мин'+(seconds%60?' '+seconds%60+' с':'');
+ return Math.floor(seconds/60)+' '+t('minute')+(seconds%60?' '+seconds%60+' '+t('secondUnit'):'');
 }
 function showTrip(result,other){
- routeStations=result.stations;update();
+ currentTrip=result;alternativeTrip=other;routeStations=result.stations;update();
+ renderTrip(result,other);status('highlighted');
+ $('route-lines').replaceChildren();drawRoute();drawRouteLabels();
+}
+function renderTrip(result,other){
  const h=document.createElement('h3');h.textContent=duration(result);
- const summary=document.createElement('p');summary.className='muted';summary.textContent=`Станций в маршруте: ${result.stations.length} · Пересадок: ${result.transfers.length}`;
+ const summary=document.createElement('p');summary.className='muted';summary.textContent=`${t('stationCount')}: ${result.stations.length} · ${t('transferCount')}: ${result.transfers.length}`;
  const list=document.createElement('ol');
  for(const id of result.stations){
   const li=document.createElement('li'),stop=stationById.get(id);
-  li.textContent=stop.label+' · '+stop.line;
+  li.textContent=name(stop)+' · '+lineNumber(stop.line);
   const transfer=result.transfers.find(t=>t.source===id);
-  if(transfer)li.textContent+=transfer.destination===id?' → смените поезд':' → пересадка';
+  if(transfer)li.textContent+=' → '+t(transfer.destination===id?'changeTrain':'transfer');
   list.append(li);
  }
  $('result').replaceChildren(h,summary);
  if(other){
   const button=document.createElement('button');
-  button.textContent=(other.minutes<result.minutes?'Быстрее с пересадками':'По Филёвской линии')+' · '+duration(other);
+  button.textContent=(t(other.minutes<result.minutes?'faster':'filevskaya'))+' · '+duration(other);
   button.onclick=()=>showTrip(other,result);
   $('result').append(button);
  }
- $('result').append(list);status('Маршрут выделен на карте. Остальные линии приглушены.');
- $('route-lines').replaceChildren();$('route-labels').replaceChildren();
- drawRoute();
+ $('result').append(list);
 }
 
 function drawRoute(){
@@ -97,8 +162,11 @@ function drawRoute(){
   $('route-lines').append(element('path',{d,class:'route-casing'}));
   $('route-lines').append(element('path',transfer?{d,class:'route-transfer'}:{d,class:'route-track',stroke:colors.get(a.line),pathLength:1}));
  }
+}
+function drawRouteLabels(){
+ $('route-labels').replaceChildren();
  const shown=new Set();
- for(const s of points){
+ for(const s of routeStations.map(id=>stationById.get(id))){
   const key=[s.text_x,s.text_y,s.label].join('|');
   if(shown.has(key))continue;
   shown.add(key);
@@ -108,7 +176,7 @@ function drawRoute(){
    }));
   }
   const label=element('text',{x:s.text_x,y:s.text_y,'text-anchor':s.anchor,class:'route-label'});
-  s.rows.forEach((row,i)=>{
+  (language==='en'?s.rows_en:s.rows).forEach((row,i)=>{
    const span=element('tspan',{x:s.text_x,dy:i?17:0});
    span.textContent=row;
    label.append(span);
@@ -120,17 +188,36 @@ function drawRoute(){
 function setZoom(value){if(!network)return;zoom=Math.min(3,Math.max(.1,value));$('map').style.width=`${network.width*zoom}px`;$('map').style.height=`${network.height*zoom}px`;$('scale').textContent=Math.round(zoom*100)+'%';document.querySelectorAll('.station .hit').forEach(c=>c.setAttribute('r',Math.min(Number(c.parentNode.dataset.radius),Math.max(12,7/zoom))));document.querySelectorAll('.station .pin').forEach(c=>c.setAttribute('r',Math.min(Number(c.parentNode.dataset.radius)*.7,Math.max(6,3/zoom))))}
 function fit(){if(network)setZoom(($('viewport').clientWidth-40)/network.width)}
 $('plus').onclick=()=>setZoom(zoom*1.25);$('minus').onclick=()=>setZoom(zoom/1.25);$('fit').onclick=fit;
-$('clear').onclick=()=>{invalidate();$('start').value='';$('end').value='';update();status('Выберите станцию отправления на карте.')};
+$('clear').onclick=()=>{invalidate();$('start').value='';$('end').value='';update();status('departure')};
 $('swap').onclick=()=>{const a=$('start').value;$('start').value=$('end').value;$('end').value=a;buildRoute()};$('build').onclick=buildRoute;
-for(const id of ['start','end'])$(id).onchange=()=>{invalidate();if($('start').value&&$('end').value)buildRoute();else status('Выберите вторую станцию на карте или в списке.')};
+for(const id of ['start','end'])$(id).onchange=()=>{invalidate();if($('start').value&&$('end').value)buildRoute();else status('second')};
+function renderNetworkText(){
+ $('lines').replaceChildren();
+ for(const line of network.lines){
+  const div=document.createElement('div'),dot=document.createElement('span');
+  dot.className='dot';dot.style.background=line.color;
+  div.append(dot,document.createTextNode(`${lineNumber(line.id)} · ${language==='en'?line.name_en:line.name}`));
+  $('lines').append(div);
+ }
+ const sorted=[...network.stations].sort((a,b)=>name(a).localeCompare(name(b),language));
+ for(const id of ['start','end']){
+  const select=$(id),selected=select.value;
+  select.replaceChildren(new Option(t('select'),''));
+  for(const station of sorted)select.append(new Option(`${name(station)} · ${lineNumber(station.line)}`,station.id));
+  select.value=selected;
+ }
+ document.querySelectorAll('.station').forEach(g=>{
+  const s=stationById.get(g.dataset.id),label=`${name(s)} · ${t('line')} ${lineNumber(s.line)}`;
+  g.setAttribute('aria-label',label);g.querySelector('title').textContent=label;
+ });
+}
 async function init(){try{
- const response=await fetch('/api/network');if(!response.ok)throw Error('Не удалось загрузить станции.');network=await response.json();stationById=new Map(network.stations.map(s=>[s.id,s]));edgeByPair=new Map();for(const edge of network.edges){edgeByPair.set(edge.source+'|'+edge.target,edge.points);edgeByPair.set(edge.target+'|'+edge.source,[...edge.points].reverse())}$('map').setAttribute('viewBox',`0 0 ${network.width} ${network.height}`);
+ const response=await fetch('/api/network');if(!response.ok)throw Error('network');network=await response.json();stationById=new Map(network.stations.map(s=>[s.id,s]));edgeByPair=new Map();for(const edge of network.edges){edgeByPair.set(edge.source+'|'+edge.target,edge.points);edgeByPair.set(edge.target+'|'+edge.source,[...edge.points].reverse())}$('map').setAttribute('viewBox',`0 0 ${network.width} ${network.height}`);
  const colors=new Map(network.lines.map(l=>[l.id,l.color]));
- for(const line of network.lines){const div=document.createElement('div'),dot=document.createElement('span');dot.className='dot';dot.style.background=line.color;div.append(dot,document.createTextNode(`${line.id} · ${line.name}`));$('lines').append(div)}
- for(const s of [...network.stations].sort((a,b)=>a.label.localeCompare(b.label,'ru'))){for(const id of ['start','end']){const option=document.createElement('option');option.value=s.id;option.textContent=`${s.label} · ${s.line}`;$(id).append(option)}}
- for(const s of network.stations){const g=element('g',{class:'station',tabindex:0,role:'button','aria-label':`${s.label}, линия ${s.line}`,'aria-pressed':'false'});g.dataset.id=s.id;g.style.setProperty('--line-color',colors.get(s.line));g.dataset.radius=Math.min(...network.stations.filter(other=>other.id!==s.id).map(other=>Math.hypot(other.x-s.x,other.y-s.y)))*.45;const title=element('title',{});title.textContent=`${s.label} · линия ${s.line}`;g.append(title,element('circle',{class:'halo',cx:s.x,cy:s.y,r:15}),element('circle',{class:'pin',cx:s.x,cy:s.y,r:4,stroke:colors.get(s.line)}),element('circle',{class:'hit',cx:s.x,cy:s.y,r:6}));const badge=element('text',{class:'badge',x:s.x,y:s.y});g.append(badge);g.onclick=()=>choose(s.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(s.id)}};$('stations').append(g)}
- fit();status('Выберите станцию отправления на карте.');
-}catch(error){status(error.message,true)}}init();
+ for(const s of network.stations){const g=element('g',{class:'station',tabindex:0,role:'button','aria-pressed':'false'});g.dataset.id=s.id;g.style.setProperty('--line-color',colors.get(s.line));g.dataset.radius=Math.min(...network.stations.filter(other=>other.id!==s.id).map(other=>Math.hypot(other.x-s.x,other.y-s.y)))*.45;const title=element('title',{});g.append(title,element('circle',{class:'halo',cx:s.x,cy:s.y,r:15}),element('circle',{class:'pin',cx:s.x,cy:s.y,r:4,stroke:colors.get(s.line)}),element('circle',{class:'hit',cx:s.x,cy:s.y,r:6}));const badge=element('text',{class:'badge',x:s.x,y:s.y});g.append(badge);g.onclick=()=>choose(s.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(s.id)}};$('stations').append(g)}
+ renderNetworkText();fit();update();status('departure');
+}catch(error){status('loadError',true)}}
+setLanguage(language);init();
 </script>
 </body>
 </html>

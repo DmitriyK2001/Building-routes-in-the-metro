@@ -22,6 +22,8 @@ Open the address printed in the terminal, usually http://localhost:8502. If the 
 
 Select your departure and destination stations on the map or from the dropdown lists. The selected route is highlighted in line colors, with dashed transfer connections. The sidebar shows travel time, stations and transfers. The map supports zooming, scrolling, reversing the route and resetting the selection. Press Ctrl+C to stop the server.
 
+Use the **EN / RU** switch to change the interface and map labels at any time. English is the default.
+
 To specify a port, run `python3 command.py infer_map --port=8503`.
 
 ### Command line
@@ -37,6 +39,8 @@ Station names are entered in Russian. For stations with the same name, specify t
 ```bash
 python3 -m streamlit run command.py -- infer_web
 ```
+
+The interface supports English and Russian, including station input in either language.
 
 ## How it works
 
