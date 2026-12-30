@@ -83,3 +83,7 @@ Run the test suite with the following command.
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Website deployment
+
+Every push to `main` triggers [GitHub Actions](https://github.com/DmitriyK2001/Building-routes-in-the-metro/actions). The workflow runs the tests, generates the bilingual website from the project files and publishes a successful build to `website-release`. The ChatGPT Sites demo serves that release automatically.

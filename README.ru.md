@@ -83,3 +83,7 @@ python3 scripts/build_map_overlay.py
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Развёртывание сайта
+
+При каждом обновлении ветки `main` запускается [GitHub Actions](https://github.com/DmitriyK2001/Building-routes-in-the-metro/actions). После прохождения тестов сайт собирается из файлов проекта и публикуется в ветке `website-release`. Демо на ChatGPT Sites автоматически загружает эту версию.
